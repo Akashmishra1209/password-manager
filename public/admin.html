@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Antigravity Vault | Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=9">
+  <style>
+    /* Custom layout for admin standalone page */
+    .admin-container {
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .admin-card-center {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      width: 100vw;
+    }
+    /* Fixed tables for admin panel */
+    .admin-table-container table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    .admin-table-container th, .admin-table-container td {
+      padding: 12px 15px;
+      border-bottom: 1px solid var(--border);
+    }
+    .admin-table-container th {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient background glow elements -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+  <div class="ambient-glow glow-3"></div>
+
+  <!-- Announcement Banner -->
+  <div id="announcement-banner" class="announcement-banner" style="display: none;"></div>
+
+  <div id="admin-app">
+    <!-- 1. SETUP VIEW (Shown if no admin accounts exist) -->
+    <div id="admin-setup-screen" class="admin-card-center" style="display: none;">
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="admin-logo">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="M12 8v4"></path>
+              <path d="M12 16h.01"></path>
+            </svg>
+            <span>Setup Administrator</span>
+          </div>
+          <p class="subtitle">Create the master administrator account for this instance.</p>
+        </div>
+        <form id="admin-setup-form" onsubmit="handleAdminSetup(event)">
+          <div class="input-group">
+            <label for="setup-username">Admin Username</label>
+            <input type="text" id="setup-username" required placeholder="e.g. admin" autocomplete="username">
+          </div>
+          <div class="input-group">
+            <label for="setup-password">Admin Password</label>
+            <input type="password" id="setup-password" required placeholder="••••••••" autocomplete="new-password">
+            <span class="field-hint">Admins manage instance configurations and do not have password vaults.</span>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full btn-glow">
+            <span>Create Master Admin</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- 2. LOGIN VIEW -->
+    <div id="admin-login-screen" class="admin-card-center" style="display: none;">
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="admin-logo">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="M12 8v4"></path>
+              <path d="M12 16h.01"></path>
+            </svg>
+            <span>Admin Sign In</span>
+          </div>
+          <p class="subtitle">Access the instance administration dashboard.</p>
+        </div>
+        <form id="admin-login-form" onsubmit="handleAdminLogin(event)">
+          <div class="input-group">
+            <label for="login-username">Admin Username</label>
+            <input type="text" id="login-username" required placeholder="e.g. admin" autocomplete="username">
+          </div>
+          <div class="input-group">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" required placeholder="••••••••" autocomplete="current-password">
+          </div>
+          <button type="submit" class="btn btn-primary btn-full btn-glow">
+            <span>Verify & Unlock</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- 3. DASHBOARD VIEW -->
+    <div id="admin-dashboard-screen" class="admin-container" style="display: none;">
+      <!-- Sidebar Navigation -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <div class="logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <span>Antigravity Admin</span>
+          </div>
+        </div>
+        <nav class="sidebar-menu">
+          <p class="menu-label">System Control</p>
+          <a href="#" class="menu-item active" id="admin-tab-stats" onclick="switchAdminTab('stats', event)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            <span>Overview & Stats</span>
+          </a>
+          <a href="#" class="menu-item" id="admin-tab-users" onclick="switchAdminTab('users', event)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+            <span>User Accounts</span>
+          </a>
+          <a href="#" class="menu-item" id="admin-tab-policies" onclick="switchAdminTab('policies', event)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            <span>Security Policies</span>
+          </a>
+          <a href="#" class="menu-item" id="admin-tab-branding" onclick="switchAdminTab('branding', event)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="4"></circle><line x1="4.93" y1="4.93" x2="9.17" y2="9.17"></line><line x1="19.07" y1="4.93" x2="14.83" y2="9.17"></line><line x1="19.07" y1="19.07" x2="14.83" y2="14.83"></line><line x1="4.93" y1="19.07" x2="9.17" y2="14.83"></line></svg>
+            <span>Branding & Themes</span>
+          </a>
+          
+          <p class="menu-label">Management</p>
+          <a href="#" class="menu-item" id="admin-tab-admins" onclick="switchAdminTab('admins', event)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
+            <span>Admin Accounts</span>
+          </a>
+          <a href="#" class="menu-item" id="admin-tab-maintenance" onclick="switchAdminTab('maintenance', event)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"></path></svg>
+            <span>Maintenance & DB</span>
+          </a>
+          <a href="#" class="menu-item" id="admin-tab-logs" onclick="switchAdminTab('logs', event)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+            <span>Activity Logs</span>
+          </a>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="user-profile">
+            <div class="user-avatar" id="admin-avatar-initials">A</div>
+            <div class="user-details">
+              <p class="user-name" id="admin-username-display">admin</p>
+              <span class="user-role">Administrator</span>
+            </div>
+          </div>
+          <div class="footer-actions">
+            <button class="btn btn-secondary btn-full" onclick="handleAdminLogout()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px;"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+              <span>Log Out</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Workspace -->
+      <main class="workspace">
+        <!-- Workspace Header -->
+        <header class="workspace-header">
+          <h2 style="font-size: 1.1rem; font-weight: 600; color: var(--card-foreground);">Admin Dashboard</h2>
+          <div class="header-actions">
+            <button class="btn btn-secondary btn-icon-only" title="Reload Statistics" onclick="loadAdminStats()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="admin-sync-icon"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Main Dashboard content area -->
+        <div class="dashboard-content">
+
+      <!-- TAB 1: OVERVIEW & STATS -->
+      <div id="admin-view-stats" class="admin-tab-content active">
+        <div class="summary-cards" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-bottom: 24px; display: grid; gap: 20px;">
+          <div class="summary-card">
+            <div class="summary-icon" style="color: var(--primary);">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+            </div>
+            <div class="summary-info">
+              <h3>Total Users</h3>
+              <p class="summary-value" id="admin-stat-users">0</p>
+            </div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-icon" style="color: var(--success);">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            </div>
+            <div class="summary-info">
+              <h3>Total Vault Items</h3>
+              <p class="summary-value" id="admin-stat-items">0</p>
+            </div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-icon" style="color: var(--warning);">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            </div>
+            <div class="summary-info">
+              <h3>Active Sessions</h3>
+              <p class="summary-value" id="admin-stat-sessions">0</p>
+            </div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-icon" style="color: var(--info);">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+            </div>
+            <div class="summary-info">
+              <h3>Database Size</h3>
+              <p class="summary-value" id="admin-stat-dbsize">0 KB</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-grid">
+          <div class="settings-card" style="margin-top: 0;">
+            <h3>Vault Item Breakdown</h3>
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 15px;">
+              <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-glass); padding-bottom: 8px;">
+                <span>Logins</span>
+                <span id="admin-breakdown-login" style="font-weight: 600;">0</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-glass); padding-bottom: 8px;">
+                <span>Credit Cards</span>
+                <span id="admin-breakdown-card" style="font-weight: 600;">0</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-glass); padding-bottom: 8px;">
+                <span>Secure Notes</span>
+                <span id="admin-breakdown-note" style="font-weight: 600;">0</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; padding-bottom: 4px;">
+                <span>Identities</span>
+                <span id="admin-breakdown-identity" style="font-weight: 600;">0</span>
+              </div>
+            </div>
+          </div>
+          <div class="settings-card" style="margin-top: 0;">
+            <h3>Security & Files Stats</h3>
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 15px;">
+              <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-glass); padding-bottom: 8px;">
+                <span>Decoy Vaults Armed</span>
+                <span id="admin-stat-decoy-count" style="font-weight: 600;">0</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-glass); padding-bottom: 8px;">
+                <span>Files Attached</span>
+                <span id="admin-stat-files-count" style="font-weight: 600;">0</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; padding-bottom: 4px;">
+                <span>Total File Size</span>
+                <span id="admin-stat-files-size" style="font-weight: 600;">0 KB</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: USER ACCOUNTS -->
+      <div id="admin-view-users" class="admin-tab-content">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 15px; align-items: center; flex-wrap: wrap; gap: 10px;">
+          <div class="search-bar-container" style="display: flex; width: 300px; margin-right: 0;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-icon"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="admin-users-search" placeholder="Search users by username..." oninput="filterAdminUsers()">
+          </div>
+          <div style="font-size: 0.85rem; color: var(--text-secondary);">
+            Registered Accounts: <span id="admin-users-count" style="font-weight:600; color:var(--text-primary);">0</span>
+          </div>
+        </div>
+        <div class="admin-table-container" style="overflow-x: auto; background: rgba(0,0,0,0.2); border: 1px solid var(--border-glass); border-radius: var(--radius);">
+          <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+            <thead>
+              <tr style="border-bottom: 1px solid var(--border-glass); background: rgba(255,255,255,0.03);">
+                <th style="padding: 12px 15px;">Username</th>
+                <th style="padding: 12px 15px;">Created At</th>
+                <th style="padding: 12px 15px;">Vault Items</th>
+                <th style="padding: 12px 15px;">Decoy Vault</th>
+                <th style="padding: 12px 15px;">Role</th>
+                <th style="padding: 12px 15px; text-align: right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-table-body">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 3: SECURITY POLICIES -->
+      <div id="admin-view-policies" class="admin-tab-content">
+        <div class="admin-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+          <div class="settings-card" style="margin-top: 0;">
+            <h3>System Registration Policy</h3>
+            <p class="card-desc">Control whether new users can register vaults on this instance.</p>
+            <div style="display: flex; align-items: center; gap: 10px; margin-top: 15px;">
+              <label class="checkbox-option">
+                <input type="checkbox" id="admin-setting-registration" onchange="saveAdminSettings()">
+                <span>Allow Public Registration</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="settings-card" style="margin-top: 0;">
+            <h3>System & Security Policies</h3>
+            <p class="card-desc">Set timeouts, upload limits, and master password complexity policies.</p>
+            <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 15px;">
+              <div class="input-group" style="margin-bottom: 0;">
+                <label for="admin-setting-timeout">Inactivity Timeout (Minutes)</label>
+                <input type="number" id="admin-setting-timeout" min="1" max="1440" value="30">
+              </div>
+              <div class="input-group" style="margin-bottom: 0;">
+                <label for="admin-setting-upload">Max Attachment Size (MB)</label>
+                <input type="number" id="admin-setting-upload" min="1" max="50" value="3">
+              </div>
+              <div class="input-group" style="margin-bottom: 0;">
+                <label for="admin-setting-min-password">Min Master Password Length</label>
+                <input type="number" id="admin-setting-min-password" min="4" max="64" value="8">
+              </div>
+              <button class="btn btn-primary btn-full" onclick="saveAdminSettings()">Apply Policies</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: BRANDING & THEMES -->
+      <div id="admin-view-branding" class="admin-tab-content">
+        <div class="admin-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+          <div class="settings-card" style="margin-top: 0;">
+            <h3>App Branding & Theme</h3>
+            <p class="card-desc">Customize instance-wide brand name and primary color accent.</p>
+            <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 15px;">
+              <div class="input-group" style="margin-bottom: 0;">
+                <label for="admin-setting-appname">App Display Name</label>
+                <input type="text" id="admin-setting-appname" value="Antigravity Vault">
+              </div>
+              <div class="input-group" style="margin-bottom: 0;">
+                <label for="admin-setting-apptheme">Color Accent Theme</label>
+                <select id="admin-setting-apptheme">
+                  <option value="zinc">Zinc (Classic Indigo)</option>
+                  <option value="emerald">Emerald (Forest Green)</option>
+                  <option value="cyberpunk">Cyberpunk (Neon Magenta/Cyan)</option>
+                  <option value="rose">Rose Gold (Warm Bronze/Pink)</option>
+                  <option value="sunset">Sunset Orange (Golden Amber/Orange)</option>
+                  <option value="nordic">Arctic Frost (Glacial Ice Blue)</option>
+                  <option value="dracula">Dracula Purple (Vampire Violet)</option>
+                  <option value="midnight">Midnight Sapphire (Deep Royal Blue)</option>
+                </select>
+              </div>
+              <button class="btn btn-primary btn-full" onclick="saveAdminSettings()">Apply Styling</button>
+            </div>
+          </div>
+
+          <div class="settings-card" style="margin-top: 0;">
+            <h3>System Announcement Banner</h3>
+            <p class="card-desc">Display a broadcast alert to all users at the top of their screens.</p>
+            <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 15px;">
+              <div class="input-group" style="margin-bottom: 0;">
+                <label for="admin-setting-announcement-banner">Banner Message</label>
+                <input type="text" id="admin-setting-announcement-banner" placeholder="e.g. Scheduled maintenance in 1 hour" value="">
+              </div>
+              <div class="input-group" style="margin-bottom: 0;">
+                <label for="admin-setting-announcement-type">Banner Style (Alert Level)</label>
+                <select id="admin-setting-announcement-type">
+                  <option value="none">Disabled (No Banner)</option>
+                  <option value="info">Info (Blue Indigo Theme)</option>
+                  <option value="warning">Warning (Orange Amber Theme)</option>
+                  <option value="danger">Danger (Red Crimson Theme)</option>
+                </select>
+              </div>
+              <button class="btn btn-primary btn-full" onclick="saveAdminSettings()">Apply Announcement</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: ADMIN ACCOUNTS -->
+      <div id="admin-view-admins" class="admin-tab-content">
+        <div style="max-width: 500px; margin: 0 auto;">
+          <div class="settings-card" style="margin-top: 0;">
+            <h3>Create Administrator</h3>
+            <p class="card-desc">Create additional administrator accounts. They do not have vaults.</p>
+            <form id="admin-create-form" onsubmit="handleCreateAdmin(event)" style="margin-top: 15px; display: flex; flex-direction: column; gap: 12px;">
+              <div class="input-group" style="margin-bottom: 0;">
+                <label for="new-admin-username">Username</label>
+                <input type="text" id="new-admin-username" required placeholder="e.g. admin2" autocomplete="off">
+              </div>
+              <div class="input-group" style="margin-bottom: 0;">
+                <label for="new-admin-password">Password</label>
+                <input type="password" id="new-admin-password" required placeholder="••••••••" autocomplete="new-password">
+              </div>
+              <button type="submit" class="btn btn-primary btn-full" style="margin-top: 8px;">Create Admin Account</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 6: MAINTENANCE & BACKUPS -->
+      <div id="admin-view-maintenance" class="admin-tab-content">
+        <div class="admin-grid" style="display: grid; grid-template-columns: 1fr; gap: 20px;">
+          <div class="settings-card" style="margin-top: 0;">
+            <h3>Maintenance, Backups & Seeding</h3>
+            <p class="card-desc">Manage system database records, back up sqlite storage, or seed decoy entries.</p>
+            <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-top: 15px;">
+              <button class="btn btn-secondary" onclick="downloadDatabaseBackup()" style="flex: 1; min-width: 200px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <span>Backup passwords.db</span>
+              </button>
+              <button class="btn btn-dashed" onclick="seedMockDecoyData()" style="flex: 1; min-width: 200px; border-style: dashed; border-color: var(--primary);">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px; color: var(--primary);"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                <span>Seed Mock Decoy Vaults</span>
+              </button>
+              <button class="btn btn-danger" onclick="purgeDecoyItems()" style="flex: 1; min-width: 200px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                <span>Purge Decoy Items</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Full width active sessions manager -->
+          <div class="settings-card" style="margin-top: 0;">
+            <h3>Active Live Sessions Registry</h3>
+            <p class="card-desc">Monitor and revoke session tokens currently active on this instance.</p>
+            <div class="admin-table-container" style="overflow-x: auto; background: rgba(0,0,0,0.2); border: 1px solid var(--border-glass); border-radius: var(--radius); margin-top: 15px;">
+              <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem;">
+                <thead>
+                  <tr style="border-bottom: 1px solid var(--border-glass); background: rgba(255,255,255,0.03);">
+                    <th style="padding: 10px 12px;">Token (Prefix)</th>
+                    <th style="padding: 10px 12px;">Username</th>
+                    <th style="padding: 10px 12px;">Expires At</th>
+                    <th style="padding: 10px 12px;">Session Role</th>
+                    <th style="padding: 10px 12px; text-align: right;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-sessions-table-body">
+                  <!-- Dynamically populated sessions -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+        <!-- TAB 4: SYSTEM ACTIVITY LOGS -->
+        <div id="admin-view-logs" class="admin-tab-content">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 15px; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <h3 style="margin-bottom: 4px;">System Audit & Maintenance Logs</h3>
+              <p class="card-desc" style="margin: 0;">Trace and inspect recent instance changes made by administrators.</p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button class="btn btn-secondary" onclick="loadAdminLogs()" style="display: flex; align-items: center; gap: 6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                <span>Refresh</span>
+              </button>
+              <button class="btn btn-danger" onclick="clearAdminLogs()" style="display: flex; align-items: center; gap: 6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                <span>Clear Logs</span>
+              </button>
+            </div>
+          </div>
+          <div class="admin-table-container" style="overflow-x: auto; background: rgba(0,0,0,0.2); border: 1px solid var(--border-glass); border-radius: var(--radius);">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem;">
+              <thead>
+                <tr style="border-bottom: 1px solid var(--border-glass); background: rgba(255,255,255,0.03);">
+                  <th style="padding: 10px 12px; width: 180px;">Timestamp</th>
+                  <th style="padding: 10px 12px; width: 180px;">Action Event</th>
+                  <th style="padding: 10px 12px;">Activity Details</th>
+                </tr>
+              </thead>
+              <tbody id="admin-logs-table-body">
+                <!-- Dynamically populated activity logs -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    <!-- Admin User Items Modal -->
+    <div id="admin-user-modal" class="folder-modal-overlay" style="display: none;">
+      <div class="folder-modal-card" style="max-width: 700px; width: 90%;">
+        <div class="folder-modal-header">
+          <h3>Vault Metadata: <span id="admin-modal-username">User</span></h3>
+          <button type="button" class="icon-btn close-btn" onclick="closeAdminUserModal()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <div class="folder-modal-body" style="max-height: 400px; overflow-y: auto;">
+          <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 12px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            Vault contents are end-to-end encrypted on the client side. The administrator can only see item metadata.
+          </p>
+          <div class="admin-table-container" style="margin-top:0;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem;">
+              <thead>
+                <tr style="border-bottom: 1px solid var(--border-glass); background: rgba(255,255,255,0.02);">
+                  <th style="padding: 8px 10px;">Type</th>
+                  <th style="padding: 8px 10px;">Encrypted Name (Hash)</th>
+                  <th style="padding: 8px 10px;">Last Modified</th>
+                  <th style="padding: 8px 10px;">Decoy</th>
+                  <th style="padding: 8px 10px; text-align: right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-user-items-body">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="folder-modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeAdminUserModal()">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+  </div>
+
+  <script src="admin.js" type="module"></script>
+</body>
+</html>

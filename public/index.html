@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Antigravity Vault | Fast & Secure Password Manager</title>
+  <!-- Google Fonts: Plus Jakarta Sans for premium typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=7">
+</head>
+<body>
+
+  <!-- Announcement Banner -->
+  <div id="announcement-banner" class="announcement-banner" style="display: none;"></div>
+
+  <!-- Background Ambient Glows -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+  <div class="ambient-glow glow-3"></div>
+
+  <!-- Main App Container -->
+  <div id="app">
+    
+    <!-- 1. AUTHENTICATION SCREEN -->
+    <div id="auth-screen" class="screen active">
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="logo">
+            <svg class="glow-svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="M12 8v4"></path>
+              <path d="M12 16h.01"></path>
+            </svg>
+            <span>Antigravity Vault</span>
+          </div>
+          <p class="subtitle">Zero-knowledge, client-side encrypted password manager.</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="auth-tabs">
+          <button id="tab-login" class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+          <button id="tab-register" class="auth-tab" onclick="switchAuthTab('register')">Create Vault</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="auth-form active" onsubmit="handleLogin(event)">
+          <div class="input-group">
+            <label for="login-username">Username or Email</label>
+            <input type="text" id="login-username" required placeholder="e.g. alex@example.com" autocomplete="username">
+          </div>
+          <div class="input-group">
+            <label for="login-password">Master Password</label>
+            <input type="password" id="login-password" required placeholder="••••••••••••••••" autocomplete="current-password">
+            <span class="field-hint">Never sent to the server. Used to derive local encryption keys.</span>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full btn-glow">
+            <span>Unlock Vault</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          </button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" class="auth-form" onsubmit="handleRegister(event)">
+          <div class="input-group">
+            <label for="register-username">Username or Email</label>
+            <input type="text" id="register-username" required placeholder="e.g. alex@example.com" autocomplete="username">
+          </div>
+          <div class="input-group">
+            <label for="register-password">Create Master Password</label>
+            <input type="password" id="register-password" required placeholder="••••••••••••••••" autocomplete="new-password">
+            <span class="field-hint">Make it long & secure. We cannot reset or recover this password.</span>
+          </div>
+          <div class="input-group">
+            <label for="register-password-confirm">Confirm Master Password</label>
+            <input type="password" id="register-password-confirm" required placeholder="••••••••••••••••" autocomplete="new-password">
+          </div>
+          <button type="submit" class="btn btn-primary btn-full btn-glow">
+            <span>Create & Setup Vault</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- 2. MAIN VAULT SCREEN -->
+    <div id="vault-screen" class="screen">
+      <!-- Sidebar Navigation -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <div class="logo">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <span>Antigravity</span>
+          </div>
+        </div>
+
+        <nav class="sidebar-menu">
+          <p class="menu-label">My Vault</p>
+          <a href="#" class="menu-item active" data-category="all" onclick="selectCategory('all', event)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+            <span>All Items</span>
+            <span class="badge" id="count-all">0</span>
+          </a>
+          <a href="#" class="menu-item" data-category="login" onclick="selectCategory('login', event)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
+            <span>Logins</span>
+            <span class="badge" id="count-login">0</span>
+          </a>
+          <a href="#" class="menu-item" data-category="card" onclick="selectCategory('card', event)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+            <span>Credit Cards</span>
+            <span class="badge" id="count-card">0</span>
+          </a>
+          <a href="#" class="menu-item" data-category="note" onclick="selectCategory('note', event)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            <span>Secure Notes</span>
+            <span class="badge" id="count-note">0</span>
+          </a>
+          <a href="#" class="menu-item" data-category="identity" onclick="selectCategory('identity', event)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            <span>Identities</span>
+            <span class="badge" id="count-identity">0</span>
+          </a>
+          <a href="#" class="menu-item" data-category="favorites" onclick="selectCategory('favorites', event)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            <span>Favorites</span>
+            <span class="badge" id="count-favorites">0</span>
+          </a>
+
+          <div class="menu-header-row">
+            <p class="menu-label" style="margin-bottom: 0;">Folders</p>
+            <button class="add-folder-btn" onclick="promptCreateFolder(event)" title="Create New Folder">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
+          </div>
+          <div id="sidebar-folders-list" class="sidebar-folders-container"></div>
+
+          <p class="menu-label">Security & Tools</p>
+          <a href="#" class="menu-item" data-category="generator" onclick="showGeneratorPanel(event)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            <span>Password Gen</span>
+          </a>
+          <a href="#" class="menu-item" data-category="audit" onclick="showAuditPanel(event)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            <span>Security Audit</span>
+            <span class="badge warning-badge" id="audit-alert-count">0</span>
+          </a>
+          <a href="#" class="menu-item" data-category="temp-email" onclick="showTempEmailPanel(event)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            <span>One-Time Email</span>
+          </a>
+          <a href="#" class="menu-item" data-category="settings" onclick="showSettingsPanel(event)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            <span>Settings</span>
+          </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="user-profile">
+            <div class="user-avatar" id="user-avatar-initials">U</div>
+            <div class="user-details">
+              <p class="user-name" id="user-display-name">Alex</p>
+              <span class="user-role">Vault Owner</span>
+            </div>
+          </div>
+          <div class="footer-actions">
+            <button class="icon-btn" title="Lock Vault" onclick="lockVault()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            </button>
+            <button class="icon-btn" title="Log Out" onclick="logout()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Workspace -->
+      <main class="workspace">
+        
+        <!-- Workspace Header -->
+        <header class="workspace-header">
+          <div class="search-bar-container">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-icon"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="search-input" placeholder="Search secure vault... (Press '/' to focus)" oninput="filterItems()">
+            <kbd>/</kbd>
+          </div>
+          
+          <div class="header-actions">
+            <button class="btn btn-secondary btn-icon-only" title="Sync Vault" onclick="loadItems()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="sync-icon"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+            </button>
+            <button class="btn btn-primary" onclick="openDrawerForNew()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              <span>Add Item</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Dashboard Content Grid -->
+        <div class="dashboard-content" id="dashboard-content">
+          
+          <!-- Summary Cards Row -->
+          <div class="summary-cards" id="summary-row">
+            <div class="summary-card">
+              <div class="summary-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              </div>
+              <div class="summary-info">
+                <h3>Total Passwords</h3>
+                <p class="summary-value" id="stat-total">0</p>
+              </div>
+            </div>
+            <div class="summary-card warning-card">
+              <div class="summary-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path></svg>
+              </div>
+              <div class="summary-info">
+                <h3>Weak Passwords</h3>
+                <p class="summary-value" id="stat-weak">0</p>
+              </div>
+            </div>
+            <div class="summary-card success-card">
+              <div class="summary-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              </div>
+              <div class="summary-info">
+                <h3>Favorites</h3>
+                <p class="summary-value" id="stat-fav">0</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Panel Views -->
+          
+          <!-- VAULT ITEMS LIST PANEL -->
+          <div id="vault-list-panel" class="panel-view active">
+            <div class="view-subheader">
+              <h2 id="view-title">All Vault Items</h2>
+              <div class="sort-controls">
+                <span class="sort-label">Sort:</span>
+                <select id="sort-select" onchange="renderItems()">
+                  <option value="name-asc">Name (A-Z)</option>
+                  <option value="name-desc">Name (Z-A)</option>
+                  <option value="recent">Recently Modified</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Vault Items Grid List -->
+            <div class="items-list" id="items-container">
+              <!-- Dynamically populated -->
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state" id="empty-state">
+              <div class="empty-icon">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+              </div>
+              <h3>Your Vault is empty</h3>
+              <p>Add your first login, credit card, or secure note to protect your digital life.</p>
+              <button class="btn btn-primary btn-glow" onclick="openDrawerForNew()">
+                <span>Add First Item</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- PASSWORD GENERATOR PANEL -->
+          <div id="generator-panel" class="panel-view">
+            <h2>Interactive Password Generator</h2>
+            <p class="panel-description">Generate cryptographically secure, randomized passwords locally in your browser.</p>
+            
+            <div class="generator-container">
+              <div class="generator-display">
+                <input type="text" id="gen-password-output" readonly>
+                <div class="display-actions">
+                  <button class="btn btn-secondary btn-icon-only" title="Regenerate" onclick="runGenerator()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+                  </button>
+                  <button class="btn btn-primary btn-icon-only" title="Copy to Clipboard" onclick="copyPasswordFromGen()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Password Strength Indicator -->
+              <div class="strength-bar-container">
+                <div class="strength-labels">
+                  <span>Strength:</span>
+                  <span id="gen-strength-label" class="strength-text font-bold">Strong</span>
+                </div>
+                <div class="strength-track">
+                  <div id="gen-strength-indicator" class="strength-fill strength-strong" style="width: 100%;"></div>
+                </div>
+              </div>
+
+              <!-- Controls -->
+              <div class="generator-controls">
+                <div class="slider-group">
+                  <div class="slider-label">
+                    <span>Password Length</span>
+                    <span id="gen-length-val" class="font-bold">16</span>
+                  </div>
+                  <input type="range" id="gen-length" min="8" max="64" value="16" oninput="updateGenLength(this.value)">
+                </div>
+
+                <div class="options-grid">
+                  <label class="checkbox-option">
+                    <input type="checkbox" id="gen-upper" checked onchange="runGenerator()">
+                    <span>Uppercase (A-Z)</span>
+                  </label>
+                  <label class="checkbox-option">
+                    <input type="checkbox" id="gen-lower" checked onchange="runGenerator()">
+                    <span>Lowercase (a-z)</span>
+                  </label>
+                  <label class="checkbox-option">
+                    <input type="checkbox" id="gen-numbers" checked onchange="runGenerator()">
+                    <span>Numbers (0-9)</span>
+                  </label>
+                  <label class="checkbox-option">
+                    <input type="checkbox" id="gen-symbols" checked onchange="runGenerator()">
+                    <span>Symbols (!@#$...)</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECURITY AUDIT PANEL -->
+          <div id="audit-panel" class="panel-view">
+            <h2>Vault Security Audit</h2>
+            <p class="panel-description">We analyze your passwords locally in the browser to detect weak, reused, or compromised passwords. Nothing ever leaves your machine.</p>
+
+            <div class="audit-summary">
+              <div class="audit-stat-box weak-stat">
+                <h4 id="audit-weak-count">0</h4>
+                <span>Weak Passwords</span>
+              </div>
+              <div class="audit-stat-box reused-stat">
+                <h4 id="audit-reused-count">0</h4>
+                <span>Reused Passwords</span>
+              </div>
+              <div class="audit-stat-box secure-stat">
+                <h4 id="audit-secure-count">0</h4>
+                <span>Secure Passwords</span>
+              </div>
+            </div>
+
+            <div class="audit-list-section">
+              <h3>Issues Detected</h3>
+              <div class="audit-list" id="audit-issues-container">
+                <!-- Dynamically populated list of weak/reused entries -->
+              </div>
+            </div>
+          </div>
+
+          <!-- SETTINGS PANEL -->
+          <div id="settings-panel" class="panel-view">
+            <h2>Vault Settings</h2>
+            <p class="panel-description">Manage your account, import/export data, or configure vault settings.</p>
+
+            <div class="settings-sections">
+              <!-- Export/Import Data -->
+              <div class="settings-card">
+                <h3>Data Portability</h3>
+                <p class="card-desc">Back up or import your vault items. Exported files are client-side decrypted before saving, so protect the CSV file carefully.</p>
+                <div class="settings-actions-row">
+                  <button class="btn btn-secondary" onclick="exportCSV()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    <span>Export to CSV</span>
+                  </button>
+                  <label class="btn btn-secondary cursor-pointer">
+                    <input type="file" id="csv-import-file" accept=".csv" style="display: none;" onchange="importCSV(event)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2-2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    <span>Import CSV</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Vault Timeout & Auto-Lock -->
+              <div class="settings-card">
+                <h3>Security Settings</h3>
+                <p class="card-desc">Configure when the vault should automatically lock. If your browser window is inactive for this duration, we will lock it.</p>
+                <div class="settings-input-row">
+                  <div class="input-group select-group">
+                    <label for="auto-lock-select">Auto-Lock Timer</label>
+                    <select id="auto-lock-select" onchange="changeAutoLockSetting(this.value)">
+                      <option value="5">5 Minutes</option>
+                      <option value="15">15 Minutes</option>
+                      <option value="30" selected>30 Minutes</option>
+                      <option value="60">1 Hour</option>
+                      <option value="never">Never (Not Recommended)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Panic / Decoy Vault Settings -->
+              <div class="settings-card">
+                <h3>Panic / Decoy Vault (Duress Mode)</h3>
+                <p class="card-desc">Set up a secondary password that unlocks a completely separate decoy vault containing fake credentials. Use this if you are ever forced to unlock your vault under physical threat.</p>
+                <div class="settings-duress-status" id="duress-status-msg" style="font-size: 0.8rem; margin-bottom: 12px; font-weight: 600; color: var(--text-muted);">
+                  Decoy Vault: Checking configuration...
+                </div>
+                <div id="setup-duress-form" style="display: flex; flex-direction: column; gap: 12px; max-width: 320px;">
+                  <div class="input-group" style="margin-bottom:0;">
+                    <label for="decoy-password">Decoy Master Password</label>
+                    <input type="password" id="decoy-password" placeholder="Choose a decoy password">
+                  </div>
+                  <div class="input-group" style="margin-bottom:0;">
+                    <label for="decoy-password-confirm">Confirm Decoy Password</label>
+                    <input type="password" id="decoy-password-confirm" placeholder="Confirm decoy password">
+                  </div>
+                  <div style="display:flex; gap:10px; margin-top:8px;">
+                    <button class="btn btn-primary" onclick="setupDuress()" id="setup-duress-btn">Enable Decoy Vault</button>
+                    <button class="btn btn-danger" onclick="disableDuress()" id="disable-duress-btn" style="display:none;">Disable Decoy Vault</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+
+          <!-- ONE-TIME EMAIL PANEL -->
+          <div id="temp-email-panel" class="panel-view">
+            <h2>One-Time Disposable Email</h2>
+            <p class="panel-description">Generate a temporary, anonymous email address to receive activation links or OTPs. All emails are fetched privately and expire when deleted.</p>
+
+            <div class="temp-email-container">
+              <!-- Address Display Card -->
+              <div class="temp-email-card">
+                <div class="email-display-row">
+                  <div class="email-address-wrapper">
+                    <span class="email-label">Your Temp Email:</span>
+                    <input type="text" id="temp-email-address" readonly placeholder="Generating email...">
+                  </div>
+                  <div class="email-actions">
+                    <button type="button" class="btn btn-secondary btn-icon-only" id="btn-copy-temp-email" title="Copy Email" onclick="copyTempEmailAddress()">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-icon-only" id="btn-refresh-temp-email" title="Check Inbox" onclick="refreshTempInbox()">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="email-refresh-icon"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                    </button>
+                    <button type="button" class="btn btn-primary" id="btn-new-temp-email" onclick="createNewTempEmail()">
+                      <span>Generate New</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Inbox Section -->
+              <div class="temp-email-inbox-section">
+                <div class="inbox-header">
+                  <h3>Inbox</h3>
+                  <span class="inbox-status" id="inbox-status-text">Checking for messages...</span>
+                </div>
+                
+                <!-- Messages List -->
+                <div class="temp-email-list" id="temp-email-list-container">
+                  <!-- Dynamically populated messages -->
+                </div>
+
+                <!-- Empty Inbox State -->
+                <div class="empty-inbox-state" id="temp-email-empty">
+                  <div class="empty-inbox-icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                      <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                      <polyline points="22,6 12,13 2,6"></polyline>
+                    </svg>
+                  </div>
+                  <p>Your inbox is empty. Waiting for incoming emails...</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </main>
+    </div>
+
+    <!-- 3. SLIDE-OVER DRAWER (VIEW / EDIT / CREATE) -->
+    <div id="drawer-overlay" class="drawer-overlay" onclick="closeDrawer()"></div>
+    <div id="item-drawer" class="item-drawer">
+      <div class="drawer-header">
+        <h3 id="drawer-title">Add Item</h3>
+        <button class="icon-btn close-btn" onclick="closeDrawer()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div class="drawer-content">
+        <!-- Item Form -->
+        <form id="item-form" onsubmit="saveItem(event)">
+          <input type="hidden" id="item-id">
+          
+          <div class="input-group">
+            <label for="item-type">Item Type</label>
+            <select id="item-type" onchange="adjustDrawerFields()" required>
+              <option value="login">Login Credentials</option>
+              <option value="card">Credit Card</option>
+              <option value="note">Secure Note</option>
+              <option value="identity">Identity Details</option>
+            </select>
+          </div>
+
+          <div class="input-group">
+            <label for="item-name">Name / Title</label>
+            <input type="text" id="item-name" required placeholder="e.g. My Personal Email or Netflix">
+          </div>
+
+          <!-- Folder Selection -->
+          <div class="input-group">
+            <label for="item-folder">Folder / Category (Optional)</label>
+            <input type="text" id="item-folder" placeholder="e.g. Work, Personal, Shopping" list="folder-suggestions">
+            <datalist id="folder-suggestions">
+              <!-- Dynamically populated -->
+            </datalist>
+          </div>
+
+          <!-- Toggle Favorite -->
+          <div class="input-group checkbox-group">
+            <label class="checkbox-option">
+              <input type="checkbox" id="item-favorite">
+              <span>Mark as Favorite</span>
+            </label>
+          </div>
+
+          <hr class="drawer-divider">
+
+          <!-- Type-Specific Dynamic Fields -->
+          <div id="type-fields-container">
+            
+            <!-- Login Fields -->
+            <div id="fields-login" class="type-fields active">
+              <div class="input-group">
+                <label for="login-item-username">Username or Email</label>
+                <div class="username-input-wrapper">
+                  <input type="text" id="login-item-username" placeholder="Username / Email">
+                  <button type="button" class="field-btn temp-btn" onclick="generateOneTimeEmailForField()" title="Generate One-Time Temp Email">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                  </button>
+                  <button type="button" class="field-btn masked-btn" onclick="generateMaskedEmail()" title="Generate Masked Email (Offline Alias)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="input-group password-input-container">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+                  <label for="login-item-password" style="margin-bottom: 0;">Password</label>
+                  <button type="button" id="password-history-btn" class="icon-btn" style="font-size: 0.75rem; color: var(--primary); display: none; padding: 2px 6px;" onclick="togglePasswordHistoryView()">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px; vertical-align: middle;"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>History
+                  </button>
+                </div>
+                <div class="password-input-wrapper">
+                  <input type="password" id="login-item-password" placeholder="Password">
+                  <button type="button" class="field-btn" onclick="toggleFieldVisibility('login-item-password')" title="Toggle Visibility">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="eye-icon"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                  </button>
+                  <button type="button" class="field-btn" onclick="generatePasswordForField('login-item-password')" title="Generate Strong Password">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2v6h-6M21 13a9 9 0 1 1-3-7.7L21 8"></path></svg>
+                  </button>
+                </div>
+                <div id="password-history-list" class="collapsible-history" style="display: none; margin-top: 8px; border: 1px solid var(--border-glass); border-radius: 8px; padding: 10px; background: rgba(0, 0, 0, 0.2); max-height: 150px; overflow-y: auto;">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+              <div class="input-group">
+                <label for="login-item-totp">TOTP Seed / 2FA Secret (Optional)</label>
+                <input type="text" id="login-item-totp" placeholder="e.g. JBSWY3DPEHPK3PXP" oninput="updateDrawerTOTP()">
+                <div id="drawer-totp-display" class="totp-badge" style="display: none; margin-top: 8px;" onclick="copyDrawerTOTP()">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="totp-icon"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                  <span class="totp-code-val" id="drawer-totp-val">------</span>
+                  <span class="totp-timer" id="drawer-totp-timer">30s</span>
+                </div>
+              </div>
+              <div class="input-group">
+                <label for="login-item-url">Website URL</label>
+                <input type="url" id="login-item-url" placeholder="https://example.com">
+              </div>
+            </div>
+
+            <!-- Card Fields -->
+            <div id="fields-card" class="type-fields">
+              <div class="input-group">
+                <label for="card-holder">Cardholder Name</label>
+                <input type="text" id="card-holder" placeholder="John Doe">
+              </div>
+              <div class="input-group">
+                <label for="card-number">Card Number</label>
+                <input type="text" id="card-number" placeholder="4111 1111 1111 1111" pattern="[0-9 ]*">
+              </div>
+              <div class="row-2">
+                <div class="input-group">
+                  <label for="card-expiration">Expiry (MM/YYYY)</label>
+                  <input type="text" id="card-expiration" placeholder="12/2028">
+                </div>
+                <div class="input-group">
+                  <label for="card-cvv">Security Code (CVV)</label>
+                  <input type="password" id="card-cvv" placeholder="123" pattern="[0-9]*" maxlength="4">
+                </div>
+              </div>
+            </div>
+
+            <!-- Identity Fields -->
+            <div id="fields-identity" class="type-fields">
+              <div class="row-2">
+                <div class="input-group">
+                  <label for="identity-first-name">First Name</label>
+                  <input type="text" id="identity-first-name" placeholder="John">
+                </div>
+                <div class="input-group">
+                  <label for="identity-last-name">Last Name</label>
+                  <input type="text" id="identity-last-name" placeholder="Doe">
+                </div>
+              </div>
+              <div class="input-group">
+                <label for="identity-phone">Phone Number</label>
+                <input type="tel" id="identity-phone" placeholder="+1 (555) 019-2834">
+              </div>
+              <div class="input-group">
+                <label for="identity-address">Address</label>
+                <input type="text" id="identity-address" placeholder="123 Main St, City, Country">
+              </div>
+            </div>
+
+            <!-- Secure Note Fields -->
+            <div id="fields-note" class="type-fields">
+              <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.4; padding: 12px; border: 1px dashed var(--border); border-radius: var(--radius); text-align: center; background: rgba(255,255,255,0.01);">
+                Secure Notes store encrypted raw text in the notes section below.
+              </p>
+            </div>
+
+          </div>
+
+          <!-- Custom Fields Section Card -->
+          <div class="drawer-section-card">
+            <div class="section-card-header">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+              <h4>Custom Fields</h4>
+            </div>
+            <div id="custom-fields-container">
+              <!-- Dynamically populated custom field rows -->
+            </div>
+            <button type="button" class="btn btn-dashed btn-full" onclick="addCustomFieldRow()">+ Add Custom Field</button>
+          </div>
+
+          <!-- File Attachment Section Card -->
+          <div class="drawer-section-card">
+            <div class="section-card-header">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+              <h4>Secure Attachment</h4>
+            </div>
+            <div id="file-attachment-section">
+              <!-- Upload trigger -->
+              <label class="btn btn-dashed btn-full cursor-pointer" id="file-upload-label">
+                <input type="file" id="item-file-input" style="display: none;" onchange="handleFileSelected(event)">
+                <span>Attach Sensitive File (Max 3MB)</span>
+              </label>
+              
+              <!-- Active file card -->
+              <div id="active-file-card" class="attached-file-card">
+                <div class="attached-file-info">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                  <div class="attached-file-details">
+                    <p id="attached-file-name" class="attached-file-name"></p>
+                    <span id="attached-file-size" class="attached-file-size">0 KB</span>
+                  </div>
+                </div>
+                <div class="attached-file-actions">
+                  <button type="button" id="download-file-btn" class="icon-btn" title="Download Decrypted File" onclick="downloadAttachedFile()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                  </button>
+                  <button type="button" class="icon-btn" title="Remove File" onclick="removeAttachedFile()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- General Notes field (Available for all types) -->
+          <div class="input-group notes-group">
+            <label for="item-notes">Notes / Raw Details</label>
+            <textarea id="item-notes" rows="6" placeholder="Store recovery codes, extra details, or confidential text here..."></textarea>
+          </div>
+
+          <div class="drawer-actions">
+            <button type="button" class="btn btn-secondary btn-full" onclick="closeDrawer()">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-full btn-glow" id="save-item-btn">Save Securely</button>
+          </div>
+          <button type="button" class="btn btn-danger btn-full mt-2" id="delete-item-btn" style="display:none;" onclick="confirmDeleteItem()">Delete Item</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Folder Creation Modal -->
+    <div id="folder-modal" class="folder-modal-overlay" style="display: none;">
+      <form class="folder-modal-card" onsubmit="event.preventDefault(); submitCreateFolder();">
+        <div class="folder-modal-header">
+          <h3>Create New Folder</h3>
+          <button type="button" class="icon-btn close-btn" onclick="closeFolderModal()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <div class="folder-modal-body">
+          <div class="input-group">
+            <label for="folder-modal-input">Folder Name</label>
+            <input type="text" id="folder-modal-input" placeholder="e.g. Work, Financial, Personal" required autocomplete="off">
+          </div>
+        </div>
+        <div class="folder-modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeFolderModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-glow">Create Folder</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Email Viewer Modal -->
+    <div id="email-modal" class="folder-modal-overlay" style="display: none;">
+      <div class="folder-modal-card email-modal-card">
+        <div class="folder-modal-header">
+          <h3 id="email-view-subject">Email Subject</h3>
+          <button type="button" class="icon-btn close-btn" onclick="closeEmailModal()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <div class="email-modal-meta">
+          <div><strong>From:</strong> <span id="email-view-from">sender@example.com</span></div>
+          <div><strong>Date:</strong> <span id="email-view-date">2026-06-18 20:30</span></div>
+        </div>
+        <div class="folder-modal-body email-modal-body">
+          <iframe id="email-view-iframe" sandbox="allow-same-origin" style="width: 100%; height: 350px; border: 1px solid var(--border); border-radius: var(--radius); background: white;"></iframe>
+        </div>
+        <div class="folder-modal-actions">
+          <button type="button" class="btn btn-danger" id="btn-delete-viewing-email" onclick="deleteViewingEmail()">Delete Email</button>
+          <button type="button" class="btn btn-secondary" onclick="closeEmailModal()">Close</button>
+        </div>
+      </div>
+    </div>
+
+
+
+    <!-- 4. KEY DERIVATION / CRYPTO LOADING OVERLAY -->
+    <div id="crypto-overlay" class="crypto-overlay">
+      <div class="crypto-spinner-card">
+        <div class="spinner">
+          <div class="inner-spinner"></div>
+        </div>
+        <h3 id="crypto-overlay-title">Deriving Secure Keys...</h3>
+        <p id="crypto-overlay-text">Using PBKDF2 with 100,000 hashing rounds in browser. Keeping your master password 100% private.</p>
+      </div>
+    </div>
+
+    <!-- 5. TOAST NOTIFICATION CONTAINER -->
+    <div id="toast-container" class="toast-container"></div>
+
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
